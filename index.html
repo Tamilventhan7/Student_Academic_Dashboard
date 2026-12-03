@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Academic Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root { --navy:#172554; --blue:#3157d5; --pale:#f3f6ff; --ink:#202943; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--pale); color:var(--ink); font-family:Arial,sans-serif; }
+    .sidebar { background:var(--navy); color:white; min-height:100vh; padding:26px 18px; }
+    .brand { font-size:1.25rem; font-weight:700; margin-bottom:34px; }
+    .nav-link { color:#dbe5ff; border-radius:10px; padding:11px 13px; margin:5px 0; }
+    .nav-link:hover,.nav-link.active { color:white; background:#30458a; }
+    .main { padding:28px; }
+    .topline { display:flex; justify-content:space-between; align-items:center; gap:15px; margin-bottom:24px; }
+    .muted { color:#75809a; }
+    .card { border:0; border-radius:16px; box-shadow:0 5px 22px rgba(25,45,90,.06); }
+    .stat { padding:20px; height:100%; }
+    .stat-label { color:#78839c; font-size:.9rem; }
+    .stat-value { font-size:1.8rem; font-weight:700; margin-top:8px; }
+    .stat-icon { width:42px; height:42px; display:grid; place-items:center; border-radius:12px; background:#edf1ff; font-size:1.25rem; }
+    .section-title { font-weight:700; font-size:1.1rem; margin-bottom:16px; }
+    .progress { height:9px; background:#edf0f7; }
+    .progress-bar { background:var(--blue); }
+    .table thead th { color:#78839c; font-size:.83rem; font-weight:600; border-bottom:1px solid #edf0f5; }
+    .table td { vertical-align:middle; padding-top:14px; padding-bottom:14px; }
+    .badge-soft { background:#eaf0ff; color:#3157d5; }
+    .task { display:flex; align-items:center; gap:11px; padding:12px 0; border-bottom:1px solid #f0f2f7; }
+    .task:last-child { border:0; }
+    .task input { width:17px; height:17px; accent-color:var(--blue); }
+    .page { display:none; }
+    .page.active { display:block; }
+    .btn-primary { background:var(--blue); border-color:var(--blue); }
+    .btn-primary:hover { background:#2445b6; }
+    .form-control,.form-select { border-radius:10px; padding:10px 12px; }
+    .mobile-brand { display:none; }
+    @media(max-width:767px) {
+      .sidebar { min-height:auto; padding:12px; }
+      .brand { display:none; }
+      .sidebar .nav { flex-direction:row!important; overflow-x:auto; flex-wrap:nowrap; }
+      .nav-link { white-space:nowrap; font-size:.88rem; margin:0 3px; }
+      .main { padding:18px 13px; }
+      .topline { align-items:flex-start; flex-direction:column; }
+    }
+  </style>
+</head>
+<body>
+<div class="container-fluid">
+  <div class="row">
+    <aside class="col-md-2 sidebar">
+      <div class="brand">🎓 StudentHub</div>
+      <div class="nav flex-column" id="menu">
+        <a class="nav-link active" href="#" data-page="dashboard">🏠 Dashboard</a>
+        <a class="nav-link" href="#" data-page="attendance">📅 Attendance</a>
+        <a class="nav-link" href="#" data-page="grades">📊 Grades</a>
+        <a class="nav-link" href="#" data-page="assignments">✓ Assignments</a>
+        <a class="nav-link" href="#" data-page="timetable">🕒 Timetable</a>
+      </div>
+    </aside>
+    <main class="col-md-10 main">
+      <div class="topline">
+        <div>
+          <h2 class="fw-bold mb-1" id="welcome">Good morning, Student!</h2>
+          <div class="muted">Here is your academic overview.</div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge rounded-pill text-bg-light p-2">Academic Year 2026–2027</span>
+          <div class="rounded-circle bg-primary text-white d-grid" style="width:40px;height:40px;place-items:center;font-weight:bold;">S</div>
+        </div>
+      </div>
+
+      <section class="page active" id="dashboard">
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-xl-3"><div class="card stat"><div class="d-flex justify-content-between"><span class="stat-icon">📅</span><span class="badge badge-soft">This term</span></div><div class="stat-value" id="attendanceStat">92%</div><div class="stat-label">Attendance</div></div></div>
+          <div class="col-6 col-xl-3"><div class="card stat"><span class="stat-icon">🎓</span><div class="stat-value">8.6</div><div class="stat-label">Current CGPA (sample)</div></div></div>
+          <div class="col-6 col-xl-3"><div class="card stat"><span class="stat-icon">📝</span><div class="stat-value" id="pendingStat">3</div><div class="stat-label">Pending assignments</div></div></div>
+          <div class="col-6 col-xl-3"><div class="card stat"><span class="stat-icon">📚</span><div class="stat-value">5</div><div class="stat-label">Subjects</div></div></div>
+        </div>
+        <div class="row g-3">
+          <div class="col-lg-7">
+            <div class="card p-4 h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3"><h3 class="section-title mb-0">Subject Performance</h3><span class="muted small">Sample data</span></div>
+              <div id="subjectBars"></div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="card p-4 h-100">
+              <h3 class="section-title">Upcoming Assignments</h3>
+              <div id="upcomingList"></div>
+              <button class="btn btn-outline-primary btn-sm mt-3" onclick="showPage('assignments')">View all assignments</button>
+            </div>
+          </div>
+        </div>
+        <div class="card p-4 mt-3">
+          <h3 class="section-title">Student Profile</h3>
+          <form id="profileForm" class="row g-3">
+            <div class="col-md-4"><label class="form-label">Student name</label><input class="form-control" id="studentName" value="Student Name"></div>
+            <div class="col-md-4"><label class="form-label">Register number</label><input class="form-control" value="Enter register number"></div>
+            <div class="col-md-4"><label class="form-label">Department</label><input class="form-control" value="CSE"></div>
+            <div class="col-12"><button class="btn btn-primary" type="submit">Save profile name</button><span class="small muted ms-2" id="profileMessage"></span></div>
+          </form>
+        </div>
+      </section>
+
+      <section class="page" id="attendance">
+        <div class="card p-4">
+          <h3 class="section-title">Attendance Overview</h3>
+          <p class="muted">Example attendance figures. Replace them with your actual records.</p>
+          <div id="attendanceRows"></div>
+        </div>
+      </section>
+
+      <section class="page" id="grades">
+        <div class="card p-4">
+          <h3 class="section-title">Academic Grades</h3>
+          <p class="muted">Sample internal assessment marks.</p>
+          <div class="table-responsive"><table class="table">
+            <thead><tr><th>Subject</th><th>Internal Mark</th><th>Maximum</th><th>Performance</th></tr></thead>
+            <tbody id="gradeRows"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <section class="page" id="assignments">
+        <div class="card p-4">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2"><h3 class="section-title mb-0">Assignment Tracker</h3><span class="muted small">Tick an assignment when completed</span></div>
+          <div id="assignmentRows" class="mt-3"></div>
+          <hr>
+          <h4 class="fs-6 fw-bold">Add a new assignment</h4>
+          <form id="addTaskForm" class="row g-2">
+            <div class="col-md-6"><input class="form-control" id="taskName" placeholder="Assignment title" required></div>
+            <div class="col-md-4"><input class="form-control" id="taskDate" type="date" required></div>
+            <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Add</button></div>
+          </form>
+        </div>
+      </section>
+
+      <section class="page" id="timetable">
+        <div class="card p-4">
+          <h3 class="section-title">Weekly Timetable</h3>
+          <p class="muted">Illustrative timetable — edit according to your college schedule.</p>
+          <div class="table-responsive"><table class="table table-bordered text-center">
+            <thead class="table-light"><tr><th>Day</th><th>9:00–10:00</th><th>10:00–11:00</th><th>11:15–12:15</th><th>1:00–2:00</th></tr></thead>
+            <tbody>
+              <tr><th>Monday</th><td>Mathematics</td><td>Web Essentials</td><td>Programming</td><td>English</td></tr>
+              <tr><th>Tuesday</th><td>Programming</td><td>Physics</td><td>Mathematics</td><td>Web Essentials</td></tr>
+              <tr><th>Wednesday</th><td>English</td><td>Programming</td><td>Web Essentials</td><td>Library</td></tr>
+              <tr><th>Thursday</th><td>Physics</td><td>Mathematics</td><td>English</td><td>Programming Lab</td></tr>
+              <tr><th>Friday</th><td>Web Essentials</td><td>English</td><td>Physics</td><td>Mathematics</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <footer class="text-center muted small mt-4">StudentHub · Student Academic Dashboard · Mini Project</footer>
+    </main>
+  </div>
+</div>
+
+<script>
+const subjects = [
+  {name:"Programming in C", mark:86, attended:46, total:50},
+  {name:"Web Essentials", mark:92, attended:47, total:50},
+  {name:"Mathematics", mark:78, attended:42, total:50},
+  {name:"Physics", mark:84, attended:44, total:50},
+  {name:"English", mark:88, attended:45, total:50}
+];
+let tasks = [
+  {name:"HTML Registration Form", date:"2026-12-05", done:false},
+  {name:"CSS Mini Project", date:"2026-12-08", done:false},
+  {name:"JavaScript Practice", date:"2026-12-10", done:false}
+];
+const $ = id => document.getElementById(id);
+
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === id));
+  document.querySelectorAll("#menu .nav-link").forEach(a => a.classList.toggle("active", a.dataset.page === id));
+  const titles = {dashboard:"Dashboard", attendance:"Attendance", grades:"Grades", assignments:"Assignments", timetable:"Timetable"};
+  $("welcome").textContent = id === "dashboard" ? "Good morning, " + $("studentName").value + "!" : titles[id];
+}
+
+document.querySelectorAll("#menu .nav-link").forEach(a =>
+  a.addEventListener("click", e => { e.preventDefault(); showPage(a.dataset.page); })
+);
+
+function render() {
+  $("subjectBars").innerHTML = subjects.map(s =>
+    `<div class="mb-3"><div class="d-flex justify-content-between mb-1"><span>${s.name}</span><b>${s.mark}%</b></div><div class="progress"><div class="progress-bar" style="width:${s.mark}%"></div></div></div>`
+  ).join("");
+
+  $("attendanceRows").innerHTML = subjects.map(s => {
+    let pct = Math.round(s.attended / s.total * 100);
+    return `<div class="mb-4"><div class="d-flex justify-content-between mb-2"><b>${s.name}</b><span>${s.attended}/${s.total} classes · ${pct}%</span></div><div class="progress"><div class="progress-bar" style="width:${pct}%"></div></div></div>`;
+  }).join("");
+
+  $("gradeRows").innerHTML = subjects.map(s =>
+    `<tr><td>${s.name}</td><td>${s.mark}</td><td>100</td><td><span class="badge badge-soft">${s.mark >= 90 ? "Excellent" : s.mark >= 80 ? "Very Good" : "Good"}</span></td></tr>`
+  ).join("");
+
+  $("upcomingList").innerHTML = tasks.filter(t => !t.done).slice(0, 3).map(t =>
+    `<div class="task"><span>📌</span><div><b>${t.name}</b><div class="small muted">Due: ${t.date}</div></div></div>`
+  ).join("") || '<p class="muted">No pending assignments.</p>';
+
+  $("assignmentRows").innerHTML = tasks.map((t, i) =>
+    `<div class="task"><input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask(${i})"><div class="flex-grow-1 ${t.done ? "text-decoration-line-through muted" : ""}"><b>${t.name}</b><div class="small muted">Due: ${t.date}</div></div><button class="btn btn-sm btn-outline-danger" onclick="deleteTask(${i})">Delete</button></div>`
+  ).join("") || '<p class="muted">No assignments added yet.</p>';
+
+  $("pendingStat").textContent = tasks.filter(t => !t.done).length;
+  let total = subjects.reduce((a, s) => a + s.attended, 0), max = subjects.reduce((a, s) => a + s.total, 0);
+  $("attendanceStat").textContent = Math.round(total / max * 100) + "%";
+}
+
+function toggleTask(i) { tasks[i].done = !tasks[i].done; render(); }
+function deleteTask(i) { tasks.splice(i, 1); render(); }
+
+$("addTaskForm").addEventListener("submit", e => {
+  e.preventDefault();
+  tasks.push({name:$("taskName").value, date:$("taskDate").value, done:false});
+  e.target.reset();
+  render();
+});
+
+$("profileForm").addEventListener("submit", e => {
+  e.preventDefault();
+  $("welcome").textContent = "Good morning, " + $("studentName").value + "!";
+  $("profileMessage").textContent = "Saved for this session.";
+});
+
+render();
+</script>
+</body>
+</html>
